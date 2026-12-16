@@ -1,0 +1,1718 @@
+/* =========================================================
+   CHRONOS — Zamanın İzinde
+   1. Aşama: Terk Edilmiş Laboratuvar Giriş Ekranı Stilleri
+   ========================================================= */
+
+/* PROJE.md belgesindeki resmi renk paleti tanımları */
+:root {
+    --gece-laciverti: #101B2D;
+    --antik-krem: #E8DCC4;
+    --sicak-kehribar: #D99436;
+    --eskitilmis-bronz: #80603D;
+    --koyu-kahve: #382B23;
+    --komur-siyahi: #242424;
+
+    /* Başlıklar için nostaljik serif, açıklamalar için sade yazı tipi */
+    --yazi-baslik: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+    --yazi-metin: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+/* Tüm elemanlar için temel sıfırlama */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    background-color: var(--gece-laciverti);
+    color: var(--antik-krem);
+    font-family: var(--yazi-metin);
+    overflow-x: hidden;
+}
+
+/* ---------------------------------------------------------
+   Tam Ekran Giriş Sahnesi (İçerik sol tarafa hizalanır)
+   --------------------------------------------------------- */
+.giris-ekrani {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: clamp(28px, 6vw, 96px);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* ---------------------------------------------------------
+   1. Tam Ekran Laboratuvar Arka Plan Görseli
+   cover: Görselin oranlarını bozmadan tüm ekranı kaplar.
+   --------------------------------------------------------- */
+.laboratuvar-arkaplan {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--gece-laciverti);
+    background-image: url("resimler/laboratuvar.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: transform 1.6s ease, filter 1.6s ease;
+}
+
+/* Makine çalıştırıldığında arka plan hafifçe yakınlaşır ve canlanır */
+.giris-ekrani.makine-calisiyor .laboratuvar-arkaplan {
+    transform: scale(1.03);
+    filter: brightness(1.08);
+}
+
+/* ---------------------------------------------------------
+   2. Sol Taraf Okunabilirlik Geçişi (Karanlıktan Şeffafa)
+   Sağ taraftaki zaman makinesini kapatmamak için yalnızca
+   ekranın sol yarısında yumuşak bir geçiş oluşturur.
+   --------------------------------------------------------- */
+.sol-gradient {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        rgba(16, 27, 45, 0.86) 0%,
+        rgba(16, 27, 45, 0.62) 28%,
+        rgba(16, 27, 45, 0.22) 48%,
+        transparent 66%
+    );
+}
+
+/* ---------------------------------------------------------
+   3. Hafif Işık Titreşimleri Katmanı
+   Sağ taraftaki zaman makinesinin çekirdeğine uyumlu
+   yumuşak kehribar parıltısı oluşturur.
+   --------------------------------------------------------- */
+.isik-katmani {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 69% 47%,
+        rgba(217, 148, 54, 0.16) 0%,
+        rgba(217, 148, 54, 0.05) 20%,
+        transparent 44%
+    );
+    animation: isikTitremesi 5.5s ease-in-out infinite;
+}
+
+.giris-ekrani.makine-calisiyor .isik-katmani {
+    background: radial-gradient(
+        circle at 69% 47%,
+        rgba(217, 148, 54, 0.34) 0%,
+        rgba(217, 148, 54, 0.12) 26%,
+        transparent 52%
+    );
+}
+
+/* ---------------------------------------------------------
+   4. Toz Parçacıkları Katmanı
+   --------------------------------------------------------- */
+.toz-katmani {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* JavaScript tarafından oluşturulan her bir toz tanesi */
+.toz-parcacigi {
+    position: absolute;
+    border-radius: 50%;
+    background-color: var(--antik-krem);
+    box-shadow: 0 0 6px rgba(217, 148, 54, 0.65);
+    opacity: 0;
+    animation-name: tozSuzulmesi;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+/* ---------------------------------------------------------
+   5. Hafif Karanlık Kenar Efektleri
+   Görselin tamamını boğmadan sinematik çerçeve hissi verir.
+   --------------------------------------------------------- */
+.karanlik-kenarlar {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 62% 50%,
+        transparent 52%,
+        rgba(16, 27, 45, 0.32) 82%,
+        rgba(12, 14, 20, 0.68) 100%
+    );
+}
+
+/* İnce bronz film çerçevesi çizgisi */
+.karanlik-kenarlar::before {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border: 1px solid rgba(128, 96, 61, 0.24);
+}
+
+/* ---------------------------------------------------------
+   Sol Taraftaki Kutusuz İçerik Alanı
+   --------------------------------------------------------- */
+.icerik-kapsayici {
+    position: relative;
+    z-index: 6;
+    max-width: 470px;
+    width: 100%;
+    text-align: left;
+}
+
+.ust-etiket {
+    font-size: 0.74rem;
+    letter-spacing: 0.22em;
+    color: var(--sicak-kehribar);
+    opacity: 0.9;
+    margin-bottom: 14px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    animation: yavascaBelir 1s ease both;
+    animation-delay: 0.15s;
+}
+
+.ana-baslik {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(2.9rem, 6.2vw, 4.8rem);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--antik-krem);
+    text-shadow:
+        0 2px 16px rgba(16, 27, 45, 0.9),
+        0 4px 26px rgba(0, 0, 0, 0.9);
+    line-height: 1.08;
+    animation: yavascaBelir 1.1s ease both;
+    animation-delay: 0.35s;
+}
+
+/* Alt başlık ve yanındaki kısa bronz süs çizgisi */
+.alt-baslik-sarici {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    margin-top: 10px;
+    margin-bottom: 24px;
+    animation: yavascaBelir 1s ease both;
+    animation-delay: 0.55s;
+}
+
+.sus-cizgi {
+    width: 44px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--sicak-kehribar), transparent);
+}
+
+.alt-baslik {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.08rem, 2.2vw, 1.38rem);
+    font-style: italic;
+    letter-spacing: 0.12em;
+    color: var(--sicak-kehribar);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+.hikaye-metni {
+    font-size: clamp(0.98rem, 1.6vw, 1.06rem);
+    line-height: 1.75;
+    color: rgba(232, 220, 196, 0.93);
+    margin-bottom: 32px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+    animation: yavascaBelir 1.1s ease both;
+    animation-delay: 0.8s;
+}
+
+/* ---------------------------------------------------------
+   "Zaman Makinesini Çalıştır" Butonu
+   --------------------------------------------------------- */
+.buton-alani {
+    display: flex;
+    justify-content: flex-start;
+    animation: yavascaBelir 1s ease both;
+    animation-delay: 1.05s;
+}
+
+.calistir-butonu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 34px;
+    font-family: var(--yazi-baslik);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--antik-krem);
+    background: linear-gradient(180deg, var(--eskitilmis-bronz) 0%, var(--koyu-kahve) 100%);
+    border: 1px solid var(--sicak-kehribar);
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.6),
+        0 0 14px rgba(217, 148, 54, 0.18);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.3s ease,
+        background 0.3s ease,
+        border-color 0.3s ease;
+}
+
+/* Üzerine gelindiğinde hafif kehribar ışığı efekti */
+.calistir-butonu:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(180deg, #987349 0%, #4b382c 100%);
+    border-color: #ebb057;
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        0 0 26px rgba(217, 148, 54, 0.52),
+        inset 0 0 14px rgba(217, 148, 54, 0.24);
+}
+
+.calistir-butonu:active {
+    transform: translateY(1px);
+}
+
+.calistir-butonu:focus-visible {
+    outline: 2px solid var(--sicak-kehribar);
+    outline-offset: 4px;
+}
+
+.calistir-butonu:disabled {
+    cursor: default;
+    opacity: 0.9;
+}
+
+/* Butonun üzerinden geçen hafif kehribar ışık parıltısı */
+.buton-isik {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(217, 148, 54, 0.32) 50%,
+        transparent 70%
+    );
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+}
+
+.calistir-butonu:hover .buton-isik {
+    transform: translateX(100%);
+}
+
+.buton-yazi {
+    position: relative;
+    z-index: 1;
+}
+
+/* Butona tıklandıktan sonra beliren durum mesajı */
+.durum-mesaji {
+    min-height: 1.5em;
+    margin-top: 18px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: var(--sicak-kehribar);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.durum-mesaji.gorunur {
+    opacity: 1;
+}
+
+/* ---------------------------------------------------------
+   Animasyon Tanımları
+   --------------------------------------------------------- */
+@keyframes yavascaBelir {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes isikTitremesi {
+    0%, 100% {
+        opacity: 0.68;
+    }
+    30% {
+        opacity: 1;
+    }
+    45% {
+        opacity: 0.6;
+    }
+    70% {
+        opacity: 0.92;
+    }
+    85% {
+        opacity: 0.76;
+    }
+}
+
+@keyframes tozSuzulmesi {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+    25% {
+        opacity: 0.65;
+    }
+    75% {
+        opacity: 0.45;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(18px, -65px);
+    }
+}
+
+/* ---------------------------------------------------------
+   Tablet ve Mobil Uyumluluk (Responsive Tasarım)
+   --------------------------------------------------------- */
+@media (max-width: 900px) {
+    .laboratuvar-arkaplan {
+        /* Dar ekranlarda sağdaki zaman makinesini kadrajda tutar */
+        background-position: 68% center;
+    }
+
+    .sol-gradient {
+        background: linear-gradient(
+            90deg,
+            rgba(16, 27, 45, 0.9) 0%,
+            rgba(16, 27, 45, 0.72) 45%,
+            rgba(16, 27, 45, 0.28) 75%,
+            rgba(16, 27, 45, 0.1) 100%
+        );
+    }
+}
+
+@media (max-width: 600px) {
+    .giris-ekrani {
+        align-items: flex-end;
+        padding: 36px 22px;
+    }
+
+    .laboratuvar-arkaplan {
+        background-position: 68% center;
+    }
+
+    /* Mobilde metin alt alanda yer aldığı için alttan üste yumuşak karartma */
+    .sol-gradient {
+        background: linear-gradient(
+            180deg,
+            rgba(16, 27, 45, 0.16) 0%,
+            rgba(16, 27, 45, 0.56) 44%,
+            rgba(16, 27, 45, 0.92) 82%
+        );
+    }
+
+    .karanlik-kenarlar::before {
+        inset: 8px;
+    }
+
+    .ust-etiket {
+        font-size: 0.66rem;
+        letter-spacing: 0.15em;
+    }
+
+    .sus-cizgi {
+        width: 28px;
+    }
+
+    .hikaye-metni {
+        margin-bottom: 24px;
+    }
+
+    .calistir-butonu {
+        width: 100%;
+        padding: 15px 20px;
+        font-size: 0.98rem;
+    }
+}
+
+/* =========================================================
+   2. AŞAMA: SİNEMATİK GEÇİŞ VE KONTROL KOKPİTİ STİLLERİ
+   ========================================================= */
+
+/* Gizli ekranları tamamen saklamak için yardımcı sınıf */
+.ekran-gizli {
+    display: none !important;
+}
+
+/* Laboratuvar <-> Kokpit arası sinematik geçiş perdesi */
+.gecis-perdesi {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        circle at center,
+        rgba(217, 148, 54, 0.35) 0%,
+        rgba(16, 27, 45, 0.96) 55%,
+        #0b111b 100%
+    );
+    transition: opacity 0.65s ease;
+}
+
+.gecis-perdesi.aktif {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ---------------------------------------------------------
+   Tam Ekran Kokpit Sahnesi
+   --------------------------------------------------------- */
+.kontrol-kokpiti {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.kontrol-kokpiti.kokpit-aciliyor {
+    animation: kokpitGiris 1.1s ease both;
+}
+
+.kokpit-arkaplan {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--gece-laciverti);
+    background-image: url("resimler/kokpit.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: transform 1.2s ease, filter 1.2s ease;
+}
+
+/* Yolculuğu Başlat basıldığında zaman geçidi hafifçe parlar */
+.kontrol-kokpiti.gecit-parliyor .kokpit-arkaplan {
+    transform: scale(1.03);
+    filter: brightness(1.12);
+}
+
+/* Ortadaki dairesel zaman geçidi için yumuşak kehribar titreşimi */
+.kokpit-gecit-isigi {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 50% 42%,
+        rgba(217, 148, 54, 0.16) 0%,
+        rgba(217, 148, 54, 0.04) 24%,
+        transparent 48%
+    );
+    animation: isikTitremesi 4.8s ease-in-out infinite;
+}
+
+.kontrol-kokpiti.gecit-parliyor .kokpit-gecit-isigi {
+    background: radial-gradient(
+        circle at 50% 42%,
+        rgba(217, 148, 54, 0.42) 0%,
+        rgba(217, 148, 54, 0.14) 32%,
+        transparent 60%
+    );
+}
+
+/* Yalnızca kenarları yumuşatan hafif vinyet (orta geçidi kapatmaz) */
+.kokpit-vinyet {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(16, 27, 45, 0.55) 0%, transparent 18%, transparent 62%, rgba(12, 16, 24, 0.82) 100%),
+        radial-gradient(circle at 50% 42%, transparent 44%, rgba(12, 16, 24, 0.55) 100%);
+}
+
+/* Kokpit arayüzü: Üst bar ve alt pirinç konsol, orta pencereyi açık bırakır */
+.kokpit-arayuz {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px clamp(16px, 3.5vw, 40px) 20px;
+}
+
+/* ---------------------------------------------------------
+   Üst Bar: Laboratuvara Dön + Analog Göstergeler
+   --------------------------------------------------------- */
+.kokpit-ust-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Pirinç plakalı geri dönüş düğmesi */
+.donus-butonu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    font-family: var(--yazi-baslik);
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    color: var(--antik-krem);
+    background: linear-gradient(180deg, rgba(56, 43, 35, 0.88) 0%, rgba(28, 22, 18, 0.92) 100%);
+    border: 1px solid rgba(128, 96, 61, 0.85);
+    border-radius: 3px;
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(232, 220, 196, 0.16);
+    cursor: pointer;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.donus-butonu:hover {
+    border-color: var(--sicak-kehribar);
+    box-shadow: 0 4px 18px rgba(217, 148, 54, 0.3);
+    transform: translateY(-1px);
+}
+
+.donus-butonu:focus-visible {
+    outline: 2px solid var(--sicak-kehribar);
+    outline-offset: 3px;
+}
+
+.donus-ok {
+    color: var(--sicak-kehribar);
+    font-size: 1rem;
+}
+
+/* Sağ üst analog göstergeler grubu */
+.gosterge-grubu {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.analog-gosterge,
+.anomali-sayaci {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: linear-gradient(180deg, rgba(36, 32, 28, 0.86) 0%, rgba(16, 27, 45, 0.88) 100%);
+    border: 1px solid rgba(128, 96, 61, 0.8);
+    border-radius: 4px;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.55),
+        inset 0 0 12px rgba(0, 0, 0, 0.5);
+}
+
+/* Dairesel analog saat kadranı */
+.saat-kadrani {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--eskitilmis-bronz);
+    box-shadow:
+        0 0 0 1px rgba(217, 148, 54, 0.35),
+        inset 0 0 10px rgba(0, 0, 0, 0.85);
+    background:
+        repeating-conic-gradient(
+            from -120deg,
+            rgba(232, 220, 196, 0.35) 0deg 2deg,
+            transparent 2deg 30deg
+        ),
+        radial-gradient(circle at center, #1b283d 0%, #0e1522 100%);
+}
+
+/* Analog kadranın hareketli pirinç ibresi (-120deg başlangıç = %0) */
+.gosterge-ibresi {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 2px;
+    height: 15px;
+    background-color: var(--sicak-kehribar);
+    box-shadow: 0 0 6px rgba(217, 148, 54, 0.8);
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(-120deg);
+    transition: transform 0.7s ease;
+}
+
+.gosterge-merkez {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--eskitilmis-bronz);
+    border: 1px solid var(--sicak-kehribar);
+    transform: translate(-50%, -50%);
+}
+
+/* Anomali sayacının kehribar gösterge lambası */
+.sayac-isik {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffd28a, var(--sicak-kehribar));
+    box-shadow: 0 0 10px rgba(217, 148, 54, 0.8);
+    flex-shrink: 0;
+}
+
+.gosterge-bilgi {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gosterge-etiket {
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    color: rgba(232, 220, 196, 0.72);
+}
+
+.gosterge-deger {
+    font-family: var(--yazi-baslik);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--sicak-kehribar);
+    letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------
+   Alt Pirinç Kontrol Konsolu
+   Orta zaman geçidini kapatmadan konsol tezgâhına oturur.
+   --------------------------------------------------------- */
+.kokpit-konsol {
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.konsol-ust-satir {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Mekanik tarih ekranı (pirinç perçinli gösterge yuvası) */
+.mekanik-tarih-ekrani {
+    position: relative;
+    flex: 1;
+    padding: 14px 20px;
+    background: linear-gradient(180deg, rgba(24, 21, 19, 0.88) 0%, rgba(16, 27, 45, 0.86) 100%);
+    border: 1px solid var(--eskitilmis-bronz);
+    border-radius: 4px;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        inset 0 0 18px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(217, 148, 54, 0.25);
+}
+
+/* Köşelerdeki küçük pirinç perçinler */
+.vida {
+    position: absolute;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--eskitilmis-bronz);
+    box-shadow: inset 0 1px 1px rgba(232, 220, 196, 0.4);
+}
+
+.vida-sol-ust {
+    left: 8px;
+}
+
+.vida-sag-ust {
+    right: 8px;
+}
+
+.tarih-etiket {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--eskitilmis-bronz);
+    margin-bottom: 4px;
+}
+
+.tarih-satir {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+
+.secili-yil {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--sicak-kehribar);
+    text-shadow: 0 0 14px rgba(217, 148, 54, 0.45);
+}
+
+.tarih-ayirac {
+    color: var(--eskitilmis-bronz);
+}
+
+.secili-donem-adi {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    color: var(--antik-krem);
+    letter-spacing: 0.05em;
+}
+
+.donem-aciklamasi {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: rgba(232, 220, 196, 0.86);
+}
+
+/* Sağ alt ateşleme kolu / "Yolculuğu Başlat" butonu */
+.yolculuk-eylem-alani {
+    display: flex;
+    align-items: stretch;
+}
+
+.yolculugu-baslat-butonu {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 220px;
+    padding: 16px 28px;
+    font-family: var(--yazi-baslik);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--antik-krem);
+    background: linear-gradient(180deg, #986b35 0%, var(--koyu-kahve) 100%);
+    border: 2px solid var(--sicak-kehribar);
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        0 0 18px rgba(217, 148, 54, 0.28),
+        inset 0 1px 0 rgba(232, 220, 196, 0.3);
+    transition: transform 0.25s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.yolculugu-baslat-butonu:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(180deg, #b5803e 0%, #4b382c 100%);
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.7),
+        0 0 30px rgba(217, 148, 54, 0.55);
+}
+
+.yolculugu-baslat-butonu:hover .buton-isik {
+    transform: translateX(100%);
+}
+
+.yolculugu-baslat-butonu:active {
+    transform: translateY(1px);
+}
+
+.yolculugu-baslat-butonu:focus-visible {
+    outline: 2px solid var(--sicak-kehribar);
+    outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------
+   5 Tarihsel Dönem Seçim Düğmeleri
+   --------------------------------------------------------- */
+.donem-secici-paneli {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.donem-dugmesi {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 11px 12px;
+    text-align: left;
+    color: var(--antik-krem);
+    background: linear-gradient(180deg, rgba(44, 35, 29, 0.88) 0%, rgba(24, 22, 20, 0.92) 100%);
+    border: 1px solid rgba(128, 96, 61, 0.72);
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(232, 220, 196, 0.12);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, background 0.25s ease;
+}
+
+.donem-dugmesi:not(.kilitli):hover {
+    border-color: var(--sicak-kehribar);
+    box-shadow: 0 6px 18px rgba(217, 148, 54, 0.28);
+    transform: translateY(-2px);
+}
+
+/* Seçili açık dönem düğmesi kehribar ışığı ile vurgulanır */
+.donem-dugmesi.secili {
+    background: linear-gradient(180deg, rgba(96, 68, 38, 0.92) 0%, rgba(45, 34, 25, 0.95) 100%);
+    border-color: var(--sicak-kehribar);
+    box-shadow:
+        0 0 18px rgba(217, 148, 54, 0.38),
+        inset 0 0 12px rgba(217, 148, 54, 0.2);
+}
+
+.donem-ust-bilgi {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.donem-yil {
+    font-family: var(--yazi-baslik);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--sicak-kehribar);
+}
+
+.dugme-isik {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: rgba(128, 96, 61, 0.45);
+    flex-shrink: 0;
+}
+
+.donem-dugmesi.secili .dugme-isik {
+    background: radial-gradient(circle, #ffe0a8, var(--sicak-kehribar));
+    box-shadow: 0 0 8px rgba(217, 148, 54, 0.95);
+}
+
+.donem-ad {
+    font-family: var(--yazi-baslik);
+    font-size: 0.92rem;
+    line-height: 1.25;
+    color: var(--antik-krem);
+}
+
+/* Tamamlanmış dönemlerde "Onarıldı" göstergesi */
+.donem-onarildi-etiket {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--sicak-kehribar);
+    margin-top: 2px;
+}
+
+.donem-dugmesi.tamamlandi {
+    border-color: rgba(217, 148, 54, 0.72);
+    background: linear-gradient(180deg, rgba(64, 52, 34, 0.88) 0%, rgba(28, 25, 21, 0.94) 100%);
+}
+
+.donem-dugmesi.tamamlandi .dugme-isik {
+    background: radial-gradient(circle, #ffe8b8, var(--sicak-kehribar));
+    box-shadow: 0 0 8px rgba(217, 148, 54, 0.8);
+}
+
+/* Kilitli dönem düğmeleri */
+.donem-dugmesi.kilitli {
+    background: linear-gradient(180deg, rgba(28, 28, 30, 0.82) 0%, rgba(18, 21, 28, 0.88) 100%);
+    border-color: rgba(128, 96, 61, 0.35);
+    color: rgba(232, 220, 196, 0.5);
+    cursor: not-allowed;
+}
+
+.donem-dugmesi.kilitli .donem-yil,
+.donem-dugmesi.kilitli .donem-ad {
+    color: rgba(232, 220, 196, 0.52);
+}
+
+.kilit-ikonu {
+    font-size: 0.78rem;
+    opacity: 0.75;
+}
+
+/* Kilitli dönemlerin üzerine gelindiğinde çıkan açıklama baloncuğu */
+.donem-dugmesi.kilitli::after {
+    content: attr(data-kilit-mesaji);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 6px);
+    width: max-content;
+    max-width: 220px;
+    padding: 7px 11px;
+    font-family: var(--yazi-metin);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--antik-krem);
+    background-color: rgba(16, 27, 45, 0.96);
+    border: 1px solid var(--sicak-kehribar);
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.donem-dugmesi.kilitli:hover::after,
+.donem-dugmesi.kilitli:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.donem-dugmesi.kilitli.titredi {
+    animation: kilitTitremesi 0.35s ease;
+}
+
+.donem-dugmesi:focus-visible {
+    outline: 2px solid var(--sicak-kehribar);
+    outline-offset: 2px;
+}
+
+/* Alt durum mesajı */
+.kokpit-durum-mesaji {
+    min-height: 1.35em;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--sicak-kehribar);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.kokpit-durum-mesaji.gorunur {
+    opacity: 1;
+}
+
+/* Kokpit açılış ve kilit uyarı animasyonları */
+@keyframes kokpitGiris {
+    from {
+        opacity: 0;
+        transform: scale(1.03);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes kilitTitremesi {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-4px);
+    }
+    75% {
+        transform: translateX(4px);
+    }
+}
+
+/* ---------------------------------------------------------
+   Kokpit Tablet ve Mobil Uyumluluğu
+   --------------------------------------------------------- */
+@media (max-width: 900px) {
+    .donem-secici-paneli {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .konsol-ust-satir {
+        flex-direction: column;
+    }
+
+    .yolculugu-baslat-butonu {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .kokpit-arayuz {
+        padding: 14px 14px 18px;
+        gap: 18px;
+    }
+
+    .kokpit-ust-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .donus-butonu {
+        align-self: flex-start;
+    }
+
+    .gosterge-grubu {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .analog-gosterge,
+    .anomali-sayaci {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .saat-kadrani {
+        width: 34px;
+        height: 34px;
+    }
+
+    .gosterge-ibresi {
+        height: 11px;
+    }
+
+    .donem-secici-paneli {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    /* Mobilde son butonun tek kalıp sırıtmasını önlemek için iki sütuna yayılır */
+    .donem-dugmesi:last-child {
+        grid-column: span 2;
+    }
+
+    .mekanik-tarih-ekrani {
+        padding: 12px 14px;
+    }
+}
+
+/* =========================================================
+   3. AŞAMA: ANTİK MISIR SAHNESİ VE ZAMANI ONAR PANELİ
+   ========================================================= */
+
+/* Kokpitten tarihsel sahneye geçerken oynatılan kehribar zaman yolculuğu perdesi */
+.zaman-yolculugu-perdesi {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        circle at center,
+        rgba(217, 148, 54, 0.72) 0%,
+        rgba(128, 96, 61, 0.48) 32%,
+        rgba(16, 27, 45, 0.96) 72%,
+        #0b111b 100%
+    );
+    transition: opacity 0.55s ease;
+}
+
+.zaman-yolculugu-perdesi.aktif {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.yolculuk-halkasi {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 2px dashed rgba(232, 220, 196, 0.85);
+    box-shadow:
+        0 0 36px rgba(217, 148, 54, 0.85),
+        inset 0 0 24px rgba(217, 148, 54, 0.5);
+    animation: saatYonundeDon 3s linear infinite;
+}
+
+.yolculuk-yazisi {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+    letter-spacing: 0.2em;
+    text-align: center;
+    color: var(--antik-krem);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+    padding: 0 20px;
+}
+
+/* ---------------------------------------------------------
+   Tarihsel Sahne Düzeni
+   --------------------------------------------------------- */
+.tarihsel-sahne {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: radial-gradient(circle at top, #182336 0%, var(--gece-laciverti) 55%, #0a0f18 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px 16px;
+    overflow-x: hidden;
+}
+
+/* Sahnenin üstündeki ince başlık ve görev şeridi */
+.sahne-ust-bar {
+    width: 100%;
+    max-width: 1320px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.sahne-baslik-grubu {
+    text-align: center;
+    flex: 1;
+    min-width: 220px;
+}
+
+.sahne-baslik {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    letter-spacing: 0.08em;
+    color: var(--sicak-kehribar);
+    line-height: 1.2;
+}
+
+.sahne-gorev {
+    font-size: 0.86rem;
+    color: rgba(232, 220, 196, 0.85);
+    margin-top: 2px;
+}
+
+.sahne-sayac {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    background: linear-gradient(180deg, rgba(36, 32, 28, 0.9) 0%, rgba(16, 27, 45, 0.92) 100%);
+    border: 1px solid rgba(128, 96, 61, 0.8);
+    border-radius: 4px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* 16:9 oranını koruyan ortak sahne kapsayıcısı */
+.sahne-kapsayici {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.sahne-cercevesi {
+    position: relative;
+    width: 96vw;
+    width: min(96vw, calc((100vh - 104px) * 16 / 9), 1320px);
+    width: min(96vw, calc((100dvh - 104px) * 16 / 9), 1320px);
+    aspect-ratio: 16 / 9;
+    border: 1px solid rgba(128, 96, 61, 0.65);
+    border-radius: 4px;
+    box-shadow:
+        0 20px 52px rgba(0, 0, 0, 0.8),
+        0 0 24px rgba(217, 148, 54, 0.12);
+    overflow: hidden;
+    background-color: var(--koyu-kahve);
+}
+
+.sahne-arkaplan-gorsel {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* ---------------------------------------------------------
+   Gizli Anomali Nesneleri (Başlangıçta çerçevesiz ve doğal)
+   --------------------------------------------------------- */
+.anomali-nesne {
+    position: absolute;
+    left: var(--nesne-sol);
+    top: var(--nesne-ust);
+    width: var(--nesne-genislik);
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 5;
+    transform-origin: center center;
+    transition: transform 0.25s ease;
+}
+
+.nesne-gorsel {
+    width: 100%;
+    height: auto;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    /* Sıcak Mısır gün ışığına ve gölgelere uyum sağlaması için hafif tonlama */
+    filter: drop-shadow(0 4px 6px rgba(28, 17, 8, 0.5)) sepia(0.14) saturate(0.92) brightness(0.95);
+    transition: filter 0.3s ease, transform 0.8s ease, opacity 0.8s ease;
+}
+
+/* Üzerine gelindiğinde yalnızca çok hafif bir tepki verir (keşfi bozmaz) */
+.anomali-nesne:hover .nesne-gorsel {
+    filter: drop-shadow(0 4px 8px rgba(28, 17, 8, 0.6)) sepia(0.1) brightness(1.06);
+}
+
+.anomali-nesne:focus-visible {
+    outline: 2px solid rgba(217, 148, 54, 0.85);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* =========================================================
+   NESNE KONUM VE BOYUT AYARLARI (Yüzde tabanlı, kolay düzenlenir)
+   ========================================================= */
+
+/* Akıllı Telefon: Sol taraftaki ahşap tezgâhın üzerinde */
+.nesne-telefon {
+    --nesne-sol: 19.5%;
+    --nesne-ust: 65.5%;
+    --nesne-genislik: 4.5%;
+    transform: rotate(-4deg);
+}
+
+/* Klasik Bisiklet: Orta alanda kerpiç duvar ve taş kuyunun yanında */
+.nesne-bisiklet {
+    --nesne-sol: 53.5%;
+    --nesne-ust: 43%;
+    --nesne-genislik: 10.5%;
+}
+
+/* Güvenlik Kamerası: Sağ üstteki kerpiç duvara monteli */
+.nesne-kamera {
+    --nesne-sol: 87.5%;
+    --nesne-ust: 23.5%;
+    --nesne-genislik: 5.5%;
+}
+
+/* --- 1450 Orta Çağ Nesneleri --- */
+
+/* Klasik Otomobil: Taş meydan sokağı üzerinde */
+.nesne-otomobil {
+    --nesne-sol: 43.5%;
+    --nesne-ust: 58.5%;
+    --nesne-genislik: 13.5%;
+}
+
+/* Akkor Ampul: Sol taraftaki ahşap tezgâh üzerinde */
+.nesne-ampul {
+    --nesne-sol: 17.5%;
+    --nesne-ust: 74.5%;
+    --nesne-genislik: 3.3%;
+    transform: rotate(22deg);
+}
+
+/* Tüplü Televizyon: Sağdaki pazar tezgâhı ve dükkân yanında */
+.nesne-televizyon {
+    --nesne-sol: 76.8%;
+    --nesne-ust: 61.5%;
+    --nesne-genislik: 6.2%;
+}
+
+/* ---------------------------------------------------------
+   Doğru Cevap Sonrası Kehribar Kaybolma Efekti
+   --------------------------------------------------------- */
+.nesne-isik-efekti {
+    position: absolute;
+    inset: -35%;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        circle at center,
+        rgba(255, 224, 160, 0.95) 0%,
+        rgba(217, 148, 54, 0.72) 40%,
+        transparent 72%
+    );
+}
+
+.anomali-nesne.kayboluyor {
+    pointer-events: none;
+}
+
+.anomali-nesne.kayboluyor .nesne-isik-efekti {
+    animation: kehribarKaybolma 1.05s ease forwards;
+}
+
+.anomali-nesne.kayboluyor .nesne-gorsel {
+    opacity: 0;
+    transform: scale(1.16);
+    filter: brightness(2.2) drop-shadow(0 0 22px rgba(217, 148, 54, 0.95));
+}
+
+/* Düzeltilen nesneler sahneden gizlenir ve tekrar tıklanamaz */
+.anomali-nesne.duzeltildi {
+    display: none;
+    pointer-events: none;
+}
+
+/* ---------------------------------------------------------
+   Bölüm Tamamlama Paneli (3/3 Onarıldığında)
+   --------------------------------------------------------- */
+.bolum-tamamlandi-paneli {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    width: min(90%, 460px);
+    padding: 28px 26px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(16, 27, 45, 0.94) 0%, rgba(36, 36, 36, 0.96) 100%);
+    border: 2px solid var(--sicak-kehribar);
+    border-radius: 6px;
+    box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.85),
+        0 0 32px rgba(217, 148, 54, 0.32);
+    animation: yavascaBelir 0.7s ease both;
+}
+
+.tamamlandi-etiket {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--sicak-kehribar);
+    margin-bottom: 8px;
+}
+
+.tamamlandi-baslik {
+    font-family: var(--yazi-baslik);
+    font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+    color: var(--antik-krem);
+    margin-bottom: 10px;
+}
+
+.tamamlandi-aciklama {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: rgba(232, 220, 196, 0.9);
+    margin-bottom: 22px;
+}
+
+/* ---------------------------------------------------------
+   Zamanı Onar Modal Paneli
+   --------------------------------------------------------- */
+.onarim-arka-plan {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(10, 15, 24, 0.78);
+    backdrop-filter: blur(4px);
+}
+
+.onarim-kutu {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    padding: 28px 26px 24px;
+    background: linear-gradient(180deg, rgba(22, 32, 50, 0.97) 0%, rgba(34, 28, 24, 0.98) 100%);
+    border: 2px solid var(--eskitilmis-bronz);
+    border-radius: 6px;
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        inset 0 0 24px rgba(0, 0, 0, 0.55);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Yanlış cevap verildiğinde hafif kırmızı ışık efekti */
+.onarim-kutu.hatali-isik {
+    border-color: #c84b3c;
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(200, 75, 60, 0.45),
+        inset 0 0 26px rgba(200, 75, 60, 0.22);
+    animation: kilitTitremesi 0.35s ease;
+}
+
+/* Doğru cevap verildiğinde sıcak kehribar ışığı efekti */
+.onarim-kutu.dogru-isik {
+    border-color: var(--sicak-kehribar);
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        0 0 34px rgba(217, 148, 54, 0.5),
+        inset 0 0 26px rgba(217, 148, 54, 0.18);
+}
+
+.onarim-kapat-butonu {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 96, 61, 0.65);
+    background-color: rgba(36, 36, 36, 0.75);
+    color: var(--antik-krem);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.onarim-kapat-butonu:hover {
+    border-color: var(--sicak-kehribar);
+    color: var(--sicak-kehribar);
+}
+
+.onarim-ust-etiket {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--sicak-kehribar);
+    margin-bottom: 14px;
+}
+
+.onarim-nesne-ozet {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.onarim-gorsel-cerceve {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background: radial-gradient(circle, rgba(217, 148, 54, 0.14) 0%, rgba(16, 27, 45, 0.9) 100%);
+    border: 1px solid rgba(128, 96, 61, 0.75);
+    border-radius: 4px;
+}
+
+.onarim-gorsel {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.onarim-nesne-adi {
+    font-family: var(--yazi-baslik);
+    font-size: 1.3rem;
+    color: var(--antik-krem);
+    margin-bottom: 6px;
+}
+
+.onarim-soru {
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: rgba(232, 220, 196, 0.88);
+}
+
+.onarim-secenekler {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.onarim-secenek {
+    width: 100%;
+    padding: 12px 16px;
+    text-align: left;
+    font-family: var(--yazi-metin);
+    font-size: 0.95rem;
+    color: var(--antik-krem);
+    background: linear-gradient(180deg, rgba(48, 38, 30, 0.88) 0%, rgba(28, 25, 23, 0.92) 100%);
+    border: 1px solid rgba(128, 96, 61, 0.75);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.onarim-secenek:hover:not(:disabled) {
+    border-color: var(--sicak-kehribar);
+    background: linear-gradient(180deg, rgba(72, 54, 38, 0.95) 0%, rgba(38, 32, 26, 0.96) 100%);
+    transform: translateX(3px);
+}
+
+.onarim-secenek.yanlis {
+    border-color: #c84b3c;
+    background: rgba(140, 42, 34, 0.35);
+    color: #f4c6c1;
+}
+
+.onarim-secenek.dogru {
+    border-color: var(--sicak-kehribar);
+    background: rgba(217, 148, 54, 0.24);
+    color: #fff3dc;
+}
+
+.onarim-geri-bildirim {
+    margin-top: 14px;
+    min-height: 1.4em;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    border-radius: 4px;
+}
+
+.onarim-geri-bildirim.hata {
+    padding: 10px 12px;
+    color: #f4b6af;
+    background-color: rgba(160, 46, 36, 0.24);
+    border: 1px solid rgba(200, 75, 60, 0.5);
+}
+
+.onarim-geri-bildirim.basari {
+    padding: 12px 14px;
+    color: var(--antik-krem);
+    background-color: rgba(217, 148, 54, 0.16);
+    border: 1px solid rgba(217, 148, 54, 0.65);
+}
+
+.onarim-devam-alani {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.onarim-devam-butonu {
+    min-width: auto;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+}
+
+@keyframes kehribarKaybolma {
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    35% {
+        opacity: 1;
+        transform: scale(1.25);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.8);
+    }
+}
+
+/* ---------------------------------------------------------
+   Tarihsel Sahne Mobil Uyumluluğu
+   --------------------------------------------------------- */
+@media (max-width: 768px) {
+    .tarihsel-sahne {
+        justify-content: flex-start;
+        padding-top: 14px;
+    }
+
+    .sahne-ust-bar {
+        gap: 10px;
+    }
+
+    .sahne-baslik-grubu {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .sahne-cercevesi {
+        width: 100%;
+    }
+}
+
+@media (max-width: 540px) {
+    .onarim-kutu {
+        padding: 22px 18px 18px;
+    }
+
+    .onarim-nesne-ozet {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .bolum-tamamlandi-paneli {
+        position: static;
+        transform: none;
+        width: 100%;
+        margin-top: 14px;
+    }
+
+    .onarim-devam-butonu {
+        width: 100%;
+    }
+}
+
+
+
+/* Viktorya Dönemi nesneleri */
+.nesne-drone { --nesne-sol: 64%; --nesne-ust: 24%; --nesne-genislik: 9%; }
+.nesne-laptop { --nesne-sol: 22%; --nesne-ust: 66%; --nesne-genislik: 8%; }
+.nesne-kasetcalar { --nesne-sol: 78%; --nesne-ust: 73%; --nesne-genislik: 5%; }
+
+.nesne-tablet { --nesne-sol: 23%; --nesne-ust: 60%; --nesne-genislik: 8%; }
+.nesne-scooter { --nesne-sol: 69%; --nesne-ust: 55%; --nesne-genislik: 10%; }
+.nesne-kulaklik { --nesne-sol: 48%; --nesne-ust: 77%; --nesne-genislik: 5%; }
+.nesne-akillisaat { --nesne-sol: 20%; --nesne-ust: 53%; --nesne-genislik: 6%; }
+.nesne-robot { --nesne-sol: 66%; --nesne-ust: 75%; --nesne-genislik: 10%; }
+.nesne-akillihoparlor { --nesne-sol: 80%; --nesne-ust: 40%; --nesne-genislik: 7%; }
+#final-ekrani:not([hidden]) { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(#080c16a0,#080c16c9), url('resimler/final.jpg') center/cover; color: #f6e7c7; text-align: center; }
+#final-ekrani[hidden], #final-ac[hidden] { display: none !important; }
+.final-kutu { max-width: 650px; padding: clamp(24px,5vw,60px); background: #101722e8; border: 1px solid #b68a4b; border-radius: 12px; box-shadow: 0 0 60px #dca54a33; }
+.final-kutu h1 { font-size: clamp(2rem,5vw,3.5rem); margin: 20px 0; }
+.final-kutu p { line-height: 1.6; margin-bottom: 20px; }
+.final-skor { color: #e9b76b; font-size: 1.3rem; }
+.final-kutu button { margin: 8px; }
+
+.sahne-sayac-grubu { display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
+.sifirla-butonu { font-size: .8rem; padding: 8px 12px; justify-content: center; }
+#donem-tekrar { margin-top: 10px; }
+.gosterge-grubu { flex-wrap: wrap; }
+
+.tamamlandi-eylemler { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.tamamlandi-eylemler #donem-tekrar { display: flex; margin: 0; min-height: 44px; width: 100%; justify-content: center; color: #f1dfbf; border: 1px solid #d99436; background: #202a36; }
+.tamamlandi-eylemler #tamamlandi-kokpit-butonu { width: 100%; }
+.ajan-alan{display:flex;flex-direction:column;gap:6px;margin:12px auto;max-width:300px;color:#e8dcc4}.ajan-alan input{background:#101a29;color:#fff;border:1px solid #bd914e;padding:10px;border-radius:5px;font:inherit}.plus-hud{color:#e8c98f;font-size:.85rem;display:block;padding:6px}.plus-dialog{position:fixed;inset:0;margin:auto;width:min(720px,92vw);max-height:85vh;overflow:auto;background:#142032;color:#e8dcc4;border:1px solid #d99a40;border-radius:12px;padding:24px;z-index:200}.plus-dialog::backdrop{background:#080d17c9}.plus-dialog h2{color:#dfa54c;margin:12px 0}.plus-dialog p{line-height:1.6;margin:12px 0}.plus-dialog form{margin:12px 0}.plus-dialog button{margin:5px}.dedektor-isik{outline:3px solid #ffce65!important;box-shadow:0 0 30px 15px #ffbc42!important;animation:dedektorPulse .5s alternate infinite!important}@keyframes dedektorPulse{to{filter:brightness(1.8)}}.zaman-yolculugu-perdesi.aktif .yolculuk-halkasi{animation:portalBuyu 1.9s ease-in-out both}@keyframes portalBuyu{0%{transform:scale(.4) rotate(0)}70%{transform:scale(2.3) rotate(280deg)}100%{transform:scale(4) rotate(360deg);opacity:0}}#arsiv-liste,#rapor{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}#arsiv-liste article,#rapor div{background:#202d3e;border:1px solid #78603c;padding:12px;border-radius:6px}#arsiv-liste img{width:100%;height:80px;object-fit:contain}#arsiv-liste p{font-size:.8rem}#rapor strong,#rapor small{display:block;overflow-wrap:anywhere}#rapor strong{color:#dfa54c;font-size:1.2rem}#final-ekrani{overflow:auto}.sahne-sayac-grubu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}@media(prefers-reduced-motion:reduce){.zaman-yolculugu-perdesi.aktif .yolculuk-halkasi,.dedektor-isik{animation:none!important}}
+
+/* TIME CASE terminal */
+.laboratuvar-arkaplan,.kokpit-arkaplan{background-image:url('resimler/tib-merkez.jpg')!important}.ana-baslik{font-family:Georgia,serif;letter-spacing:.09em;font-size:clamp(3rem,9vw,8rem)}.tc-monitor{width:min(100%,850px);margin:20px auto;padding:12px 20px;background:#151e19ed;border:1px solid #a77c43;box-shadow:0 0 28px #0009;color:#e6b66c;font:13px monospace}.tc-monitor p{display:flex;justify-content:space-between}.tc-monitor svg{display:block;width:100%;max-height:220px}.tc-mainline,.tc-stable,.tc-branch{fill:none;stroke:#d8b06b;stroke-width:3}.tc-branch{stroke:#db7850;stroke-dasharray:5 3}.tc-node{cursor:pointer;fill:#e4b36a;font-size:13px}.tc-node:focus{outline:2px solid #fff}.tc-node circle{stroke:#fff2c9;stroke-width:1}.tc-evidence{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:8px;background:#20271f;color:#ead3a8;font:13px monospace}.tc-evidence span{border:1px solid #8b714a;padding:4px 9px}.tc-found{text-decoration:line-through;opacity:.55}.tc-portrait{width:90px;height:110px;object-fit:cover;border:1px solid #a77c43;float:left;margin:0 16px 10px 0}.tc-choice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.tc-choice button[aria-pressed=true]{background:#ad7941;color:#fff}.final-kutu{max-height:92vh;overflow:auto}.sahne-cercevesi{width:min(96vw,calc((100dvh - 160px)*16/9),1320px)}.kokpit-konsol .mekanik-tarih-ekrani,.plus-dialog,.onarim-kutu{background-color:#242b21}.kokpit-arayuz{gap:12px}.tc-monitor{flex-shrink:0}@media(max-width:600px){.tc-monitor{margin:8px auto;padding:8px}.tc-monitor svg{max-height:140px}.sahne-cercevesi{width:96vw}}

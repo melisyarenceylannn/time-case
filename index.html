@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TIME CASE — Zaman Dosyaları</title>
+    <!-- GitHub Pages ile uyumlu göreceli CSS dosya yolu -->
+    <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+    <!-- =====================================================
+         1. AŞAMA: TERK EDİLMİŞ LABORATUVAR GİRİŞ EKRANI
+         ===================================================== -->
+    <main class="giris-ekrani" id="giris-ekrani">
+
+        <!-- 1. Katman: Tam ekran laboratuvar arka plan görseli -->
+        <div class="laboratuvar-arkaplan" aria-hidden="true"></div>
+
+        <!-- 2. Katman: Sol taraftaki metinlerin okunması için karanlıktan şeffafa geçen geçiş katmanı -->
+        <div class="sol-gradient" aria-hidden="true"></div>
+
+        <!-- 3. Katman: Sağdaki zaman makinesinin çekirdeğinde hafifçe titreşen kehribar ışığı -->
+        <div class="isik-katmani" aria-hidden="true"></div>
+
+        <!-- 4. Katman: JavaScript ile oluşturulacak havada süzülen toz parçacıkları -->
+        <div class="toz-katmani" id="toz-katmani" aria-hidden="true"></div>
+
+        <!-- 5. Katman: Görseli aşırı karartmayan hafif sinematik kenar çerçevesi -->
+        <div class="karanlik-kenarlar" aria-hidden="true"></div>
+
+        <!-- Sol tarafa yerleştirilmiş kutusuz ana içerik alanı -->
+        <section class="icerik-kapsayici" aria-labelledby="oyun-baslik">
+            <p class="ust-etiket">TIB • TEMPORAL INVESTIGATION BUREAU • GİZLİ</p>
+
+            <h1 id="oyun-baslik" class="ana-baslik">TIME CASE</h1>
+
+            <div class="alt-baslik-sarici">
+                <span class="sus-cizgi" aria-hidden="true"></span>
+                <p class="alt-baslik">Zaman Dosyaları</p>
+            </div>
+
+            <p class="hikaye-metni">
+                Beş zaman çizgisinde eşzamanlı sapmalar tespit edildi. TIB seni soruşturmanın başına atadı. Delilleri bul, tarihlerini doğrula ve Varyant 00’ın izini sür. Her zaman çizgisinin bir sırrı vardır.
+            </p>
+
+            <label class="ajan-alan">Dedektif kod adın <input id="ajan-ad" maxlength="32" required placeholder="Örn. Melis"></label>
+            <div class="buton-alani">
+                <button type="button" id="calistir-butonu" class="calistir-butonu">
+                    <span class="buton-isik" aria-hidden="true"></span>
+                    <span class="buton-yazi">Terminale Giriş Yap</span>
+                </button>
+            </div>
+
+            <!-- Makine çalıştırılırken kullanıcıya bilgi veren durum mesajı -->
+            <p id="durum-mesaji" class="durum-mesaji" role="status" aria-live="polite"></p>
+        </section>
+
+    </main>
+
+    <!-- =====================================================
+         2. AŞAMA: ZAMAN MAKİNESİ KONTROL KOKPİTİ
+         ===================================================== -->
+    <section class="kontrol-kokpiti ekran-gizli" id="kontrol-kokpiti" aria-label="Zaman Makinesi Kontrol Kokpiti" hidden>
+
+        <!-- Kokpit arka plan görseli (resimler/kokpit.jpg) -->
+        <div class="kokpit-arkaplan" aria-hidden="true"></div>
+
+        <!-- Ortadaki zaman geçidine uyumlu hafif kehribar ışıltısı -->
+        <div class="kokpit-gecit-isigi" aria-hidden="true"></div>
+
+        <!-- Kenarları yumuşatan hafif sinematik vinyet -->
+        <div class="kokpit-vinyet" aria-hidden="true"></div>
+
+        <!-- Kokpit içi arayüz katmanı: Üst göstergeler + Alt pirinç kontrol konsolu -->
+        <div class="kokpit-arayuz">
+
+            <!-- Üst Bar: Laboratuvara dönüş düğmesi ve analog göstergeler -->
+            <header class="kokpit-ust-bar">
+                <button type="button" id="laboratuvara-don-butonu" class="donus-butonu">
+                    <span class="donus-ok" aria-hidden="true">←</span>
+                    <span>Terminale Dön</span>
+                </button>
+
+                <!-- Analog Zaman Çizelgesi Bütünlüğü ve Anomali Sayacı -->
+                <div class="gosterge-grubu" aria-label="İlerleme Göstergeleri">
+                    <span id="kokpit-hud" class="plus-hud"></span><button id="arsiv-ac" class="donus-butonu">Delil Arşivi</button><button type="button" id="oyun-sifirla" class="donus-butonu sifirla-butonu">↻ Oyunu Sıfırla</button>
+                    <!-- Analog ibreli bütünlük göstergesi -->
+                    <div class="analog-gosterge" title="Zaman Çizelgesi Bütünlüğü">
+                        <div class="saat-kadrani" aria-hidden="true">
+                            <div class="gosterge-ibresi" id="gosterge-ibresi"></div>
+                            <div class="gosterge-merkez"></div>
+                        </div>
+                        <div class="gosterge-bilgi">
+                            <span class="gosterge-etiket">ZAMAN ÇİZELGESİ BÜTÜNLÜĞÜ</span>
+                            <span class="gosterge-deger" id="butunluk-yuzde">%0</span>
+                        </div>
+                    </div>
+
+                    <!-- Mekanik anomali sayacı -->
+                    <div class="anomali-sayaci" title="Düzeltilen Anomali Sayısı">
+                        <span class="sayac-isik" aria-hidden="true"></span>
+                        <div class="gosterge-bilgi">
+                            <span class="gosterge-etiket">ANALİZ EDİLEN DELİL</span>
+                            <span class="gosterge-deger" id="anomali-sayisi">0 / 15</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Alt Konsol: Kokpitin altındaki pirinç tezgâh üzerine oturan kontrol paneli -->
+            <section class="tc-monitor"><p>TIB / TEMPORAL MONITOR <span>● CANLI</span></p><div id="timeline"></div></section><footer class="kokpit-konsol">
+
+                <!-- Üst sıra: Mekanik tarih ekranı, dönem açıklaması ve Vakayı Aç butonu -->
+                <div class="konsol-ust-satir">
+                    <div class="mekanik-tarih-ekrani" aria-live="polite">
+                        <span class="vida vida-sol-ust" aria-hidden="true"></span>
+                        <span class="vida vida-sag-ust" aria-hidden="true"></span>
+                        <span class="tarih-etiket">HEDEF KOORDİNAT</span>
+                        <div class="tarih-satir">
+                            <span class="secili-yil" id="secili-yil">MÖ 2500</span>
+                            <span class="tarih-ayirac" aria-hidden="true">—</span>
+                            <span class="secili-donem-adi" id="secili-donem-adi">Antik Mısır</span>
+                        </div>
+                        <p class="donem-aciklamasi" id="donem-aciklamasi">
+                            Piramitlerin yükseldiği antik pazarda zamana aykırı üç nesne gizleniyor.
+                        </p>
+                    </div>
+
+                    <div class="yolculuk-eylem-alani">
+                        <button type="button" id="yolculugu-baslat-butonu" class="yolculugu-baslat-butonu">
+                            <span class="buton-isik" aria-hidden="true"></span>
+                            <span class="buton-yazi">Vakayı Aç</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alt sıra: Beş tarihsel dönem için pirinç seçim düğmeleri (JS ile doldurulur) -->
+                <nav class="donem-secici-paneli" id="donem-secici-paneli" aria-label="Tarihsel Dönem Seçimi">
+                    <!-- Dönem düğmeleri script.js içinden oluşturulacaktır -->
+                </nav>
+
+                <!-- Kokpit durum mesajı (örn. kilitli dönem uyarısı veya yolculuk bilgisi) -->
+                <button type="button" id="final-ac" class="yolculugu-baslat-butonu" hidden>Gizli Dosya 000</button>
+                <p id="kokpit-durum-mesaji" class="kokpit-durum-mesaji" role="status" aria-live="polite"></p>
+            </footer>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         3. AŞAMA: ORTAK TARİHSEL OYUN SAHNESİ (Antik Mısır / Orta Çağ)
+         ===================================================== -->
+    <section class="tarihsel-sahne ekran-gizli" id="tarihsel-sahne" aria-label="Tarihsel Oyun Sahnesi" hidden>
+
+        <!-- Üst bilgi şeridi: Başlık, görev açıklaması, anomali sayacı ve Merkeze Dön -->
+        <header class="sahne-ust-bar">
+            <button type="button" id="sahneden-kokpite-butonu" class="donus-butonu">
+                <span class="donus-ok" aria-hidden="true">←</span>
+                <span>Merkeze Dön</span>
+            </button>
+
+            <div class="sahne-baslik-grubu">
+                <h2 class="sahne-baslik" id="sahne-baslik">MÖ 2500 — Antik Mısır</h2>
+                <p class="sahne-gorev" id="sahne-gorev">Antik pazarda bu çağa ait olmayan üç gizli nesneyi bul ve doğru zamana gönder.</p>
+            </div>
+
+            <div class="sahne-sayac-grubu"><span id="sahne-hud" class="plus-hud"></span><button id="dedektor" class="donus-butonu">Adli tarayıcı</button>
+            <div class="sahne-sayac" aria-live="polite">
+                <span class="sayac-isik" aria-hidden="true"></span>
+                <div class="gosterge-bilgi">
+                    <span class="gosterge-etiket">VAKA DELİLLERİ</span>
+                    <span class="gosterge-deger" id="bolum-anomali-sayaci">0 / 3</span>
+                </div>
+            </div>
+            <button type="button" id="donem-sifirla" class="donus-butonu sifirla-butonu">↻ Vakayı Sıfırla</button>
+            </div>
+        </header>
+
+        <!-- 16:9 oranını koruyan ortak sahne ve nesne kapsayıcısı -->
+        <div id="aranan-deliller" class="tc-evidence" aria-live="polite"></div><div class="sahne-kapsayici">
+            <div class="sahne-cercevesi" id="sahne-cercevesi">
+                <img
+                    src="resimler/misir.jpg"
+                    alt="Tarihsel sahne arka planı"
+                    id="sahne-arkaplan-gorsel"
+                    class="sahne-arkaplan-gorsel"
+                >
+
+                <!-- Seçilen döneme ait gizli nesneler script.js ile buraya yerleştirilir -->
+                <div id="sahne-nesneler"></div>
+            </div>
+
+            <!-- Üç nesne de onarıldığında görünen bölüm tamamlama mesajı -->
+            <div class="bolum-tamamlandi-paneli ekran-gizli" id="bolum-tamamlandi-paneli" role="status" aria-live="polite" hidden>
+                <p class="tamamlandi-etiket">VAKA KAPATILDI</p>
+                <h3 class="tamamlandi-baslik" id="tamamlandi-baslik">Zaman çizelgesi onarıldı.</h3>
+                <p class="tamamlandi-aciklama" id="tamamlandi-aciklama">
+                    Üç tarihsel anomali doğru dönemlerine gönderildi.
+                </p>
+                <div class="tamamlandi-eylemler">
+                <button type="button" id="tamamlandi-kokpit-butonu" class="yolculugu-baslat-butonu">
+                    <span class="buton-isik" aria-hidden="true"></span>
+                    <span class="buton-yazi">Merkeze Dön</span>
+                </button>
+                <button type="button" id="donem-tekrar" class="donus-butonu sifirla-butonu">↻ Vakayı Sıfırla ve Tekrar Oyna</button>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         İMZA ETKİLEŞİM: ZAMANI ONAR PANELİ (MODAL)
+         ===================================================== -->
+    <div class="onarim-arka-plan ekran-gizli" id="onarim-paneli" role="dialog" aria-modal="true" aria-labelledby="onarim-nesne-adi" hidden>
+        <div class="onarim-kutu" id="onarim-kutu">
+            <span class="vida vida-sol-ust" aria-hidden="true"></span>
+            <span class="vida vida-sag-ust" aria-hidden="true"></span>
+
+            <button type="button" id="onarim-kapat-butonu" class="onarim-kapat-butonu" aria-label="Paneli kapat">×</button>
+
+            <p class="onarim-ust-etiket">TIB • ADLİ DELİL ANALİZİ</p>
+
+            <div class="onarim-nesne-ozet">
+                <div class="onarim-gorsel-cerceve">
+                    <img src="" alt="" id="onarim-gorsel" class="onarim-gorsel">
+                </div>
+                <div class="onarim-nesne-bilgi">
+                    <h3 id="onarim-nesne-adi" class="onarim-nesne-adi">Nesne Adı</h3>
+                    <p id="onarim-soru" class="onarim-soru">Soru metni</p>
+                </div>
+            </div>
+
+            <!-- Üç cevap seçeneğinin ekleneceği alan -->
+            <div class="onarim-secenekler" id="onarim-secenekler"></div>
+
+            <!-- Doğru / yanlış cevaba göre gösterilen geri bildirim -->
+            <div class="onarim-geri-bildirim" id="onarim-geri-bildirim" aria-live="polite"></div>
+
+            <!-- Doğru cevap sonrası tarihsel bilgiyi okuyup sahneye dönme butonu -->
+            <div class="onarim-devam-alani ekran-gizli" id="onarim-devam-alani" hidden>
+                <button type="button" id="onarim-devam-butonu" class="yolculugu-baslat-butonu onarim-devam-butonu">
+                    <span class="buton-isik" aria-hidden="true"></span>
+                    <span class="buton-yazi">Delili Arşivle</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Laboratuvar <-> Kokpit arası sinematik geçiş perdesi -->
+    <div class="gecis-perdesi" id="gecis-perdesi" aria-hidden="true"></div>
+
+    <!-- Kokpit -> Tarihsel Sahne arası kehribar renkli zaman yolculuğu perdesi -->
+    <div class="zaman-yolculugu-perdesi" id="zaman-yolculugu-perdesi" aria-hidden="true">
+        <div class="yolculuk-halkasi" aria-hidden="true"></div>
+        <div id="portal-koordinat" class="plus-hud"></div><p class="yolculuk-yazisi" id="yolculuk-yazisi">MÖ 2500 — ZAMAN GEÇİDİ AÇILIYOR</p>
+    </div>
+
+    <section id="final-ekrani" hidden aria-label="Oyun tamamlandı">
+        <div class="final-kutu">
+            <p class="tamamlandi-etiket">GİZLİ DOSYA 000</p>
+            <h1>Varyant 00: Gerçek kimlik</h1><img class="tc-portrait" src="resimler/varyant00.jpg" alt="Varyant 00">
+            <p>Varyant 00, alternatif bir zaman çizgisindeki sensin. Delilleri TIB’ın diğer gerçeklikleri silme planını açığa çıkarmak için bıraktı. Şimdi karar senin.</p>
+            <p class="final-skor">15 / 15 anomali · 5 / 5 dönem</p>
+            <div class="tc-choice"><button id="protokol-a" class="donus-butonu">A — Düzeni koru</button><button id="protokol-b" class="donus-butonu">B — Zamanı özgür bırak</button></div><p id="sonuc" role="status"></p><div id="rapor"></div><button id="final-arsiv" class="donus-butonu">Delil Arşivi</button><button type="button" id="final-tekrar" class="yolculugu-baslat-butonu">Yeniden Oyna</button>
+            <button type="button" id="final-kokpit" class="donus-butonu">Merkeze Dön</button>
+        </div>
+    </section>
+    <!-- GitHub Pages ile uyumlu göreceli JavaScript dosya yolu -->
+    <dialog id="brifing" class="plus-dialog"><p>TIB • GİZLİ VAKA DOSYASI</p><img id="brifing-portre" class="tc-portrait" src="resimler/voss.jpg" alt="Görev yetkilisi"><h2 id="brifing-baslik"></h2><p id="brifing-metin"></p><button id="brifing-devam" class="yolculugu-baslat-butonu">Olay Yerine Git</button><form method="dialog"><button class="donus-butonu">Vazgeç</button></form></dialog>
+<dialog id="arsiv" class="plus-dialog"><h2 id="arsiv-baslik"></h2><form method="dialog"><button class="donus-butonu">Kapat</button></form><div id="arsiv-liste"></div></dialog>
+<script src="script.js?v=5"></script>
+</body>
+</html>
