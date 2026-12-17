@@ -592,7 +592,7 @@ function ilerlemeyiYukle() {
             duzeltilenAnomaliler: Array.isArray(cozulmusVeri.duzeltilenAnomaliler)
                 ? cozulmusVeri.duzeltilenAnomaliler
                 : [],
-            seciliDonem: seciliDonem, ajan: cozulmusVeri.ajan || "", istatistik: cozulmusVeri.istatistik || {}, son: cozulmusVeri.son || ""
+            seciliDonem: seciliDonem, ajan: cozulmusVeri.ajan || "", istatistik: cozulmusVeri.istatistik || {}, son: cozulmusVeri.son || "", analizler: Array.isArray(cozulmusVeri.analizler) ? cozulmusVeri.analizler : []
         };
     } catch (hata) {
         return varsayilan;
@@ -619,6 +619,7 @@ function ilerlemeyiKaydet(ilerleme) {
  */
 function kokpitArayuzunuGuncelle(oyunIlerlemesi) {
     timelineGuncelle(oyunIlerlemesi);
+    tc2Status(oyunIlerlemesi);
     hudGuncelle();
     gostergePaneliniGuncelle(oyunIlerlemesi);
     tarihEkraniniGuncelle(oyunIlerlemesi.seciliDonem);
@@ -903,6 +904,7 @@ function sahneyiHazirla(donemId) {
     // Bölüm daha önce tamamlandıysa tamamlama mesajını göster
     const tamamlandiPaneli = document.getElementById("bolum-tamamlandi-paneli");
     if (bolumTamamlandiMi(donemId, ilerleme)) {
+        tc22CaseStats();
         tamamlandiPaneli.hidden = false;
         tamamlandiPaneli.classList.remove("ekran-gizli");
     } else {
@@ -1122,7 +1124,8 @@ function onarimPaneliniKapatVeGerekirseKaldir() {
         const guncelIlerleme = ilerlemeyiYukle();
         if (bolumTamamlandiMi(aktifSahneDonemi, guncelIlerleme)) {
             const tamamlandiPaneli = document.getElementById("bolum-tamamlandi-paneli");
-            tamamlandiPaneli.hidden = false;
+            tc22CaseStats();
+        tamamlandiPaneli.hidden = false;
             tamamlandiPaneli.classList.remove("ekran-gizli");
         }
     }, 1050);
@@ -1141,6 +1144,7 @@ function finaliGoster() {
     document.getElementById("final-ekrani").hidden = false;
     raporGuncelle();
     sonGuncelle();
+    tc21Step(1);
     window.scrollTo(0, 0);
 }
 
@@ -1149,6 +1153,7 @@ function donemIlerlemesiniSifirla(ilerleme, donemId) {
     ilerleme.duzeltilenAnomaliler = ilerleme.duzeltilenAnomaliler.filter(id => !kimlikler.has(id));
     ilerleme.tamamlananDonemler = ilerleme.tamamlananDonemler.filter(id => id !== donemId);
     delete ilerleme.istatistik[donemId];
+    ilerleme.analizler = (ilerleme.analizler || []).filter(id => !kimlikler.has(id));
     ilerleme.son = "";
     return ilerleme;
 }
@@ -1190,14 +1195,14 @@ function hudGuncelle(){
     delilListesi(k);
     const b=document.getElementById('dedektor');
     const kalan=aktifSahneDonemi?2-istat(k,aktifSahneDonemi).ipucu:2;
-    b.textContent=`Adli tarayıcı (${kalan}/2)`;
+    b.textContent=`İpucu (${kalan}/2)`;
     b.disabled=kalan<=0 || !aktifSahneDonemi || bolumTamamlandiMi(aktifSahneDonemi,k);
 }
 function brifingAc(k, devam){
     const d=TARIHSEL_DONEMLER.find(x=>x.id===k.seciliDonem);
     document.getElementById('brifing-baslik').textContent=d.yil+' — '+d.ad;
     document.getElementById('brifing-portre').src='resimler/'+(d.id==='misir'||d.id==='ortacag'?'voss':'nova')+'.jpg';
-    document.getElementById('brifing-metin').textContent=`${d.id==='misir'||d.id==='ortacag'?'Direktör Voss':'Analist Nova'}: Dedektif ${k.ajan}, ${d.aciklama} Üç delili bul ve tarihlerini doğrula. İki tarayıcı hakkın var.`;
+    document.getElementById('brifing-metin').textContent=`${d.id==='misir'||d.id==='ortacag'?'Direktör Voss':'Analist Nova'}: Dedektif ${k.ajan}, ${d.aciklama} Üç delili bul ve tarihlerini doğrula. Her vakada iki ipucu hakkın var. İpucu, bir delilin yerini kısa süreliğine gösterir ve 20 puan düşürür.`;
     const dialog=document.getElementById('brifing');
     document.getElementById('brifing-devam').onclick=()=>{dialog.close();devam();};
     dialog.showModal();
@@ -1226,7 +1231,7 @@ function arsivAc(){
 function raporGuncelle(){
     const k=ilerlemeyiYukle(),t=toplamlar(k), alan=document.getElementById('rapor');
     alan.replaceChildren();
-    for(const [a,b] of [['Dedektif',k.ajan||'—'],['Toplam puan',t.puan],['Aktif görev süresi',sureYazi(t.sure)],['Doğru cevap oranı',Math.round(100*t.dogru/(t.dogru+t.yanlis||1))+'%'],['Yanlış cevap',t.yanlis],['Kullanılan ipucu',t.ipucu]]){
+    for(const [a,b] of [['Dedektif',k.ajan||'—'],['Toplam puan',t.puan],['Aktif görev süresi',sureYazi(t.sure)],['Doğru cevap oranı',Math.round(100*t.dogru/(t.dogru+t.yanlis||1))+'%'],['Yanlış cevap',t.yanlis],['Kullanılan ipucu',t.ipucu],['Ajan rütbesi',tc2Rank(k)],['Laboratuvar taraması',tc2Analiz(k).length+'/15'],['Başarı rozeti',tc2Badges(k).filter(b=>b[3]).length+'/6']]){
         const el=document.createElement('div'); const label=document.createElement('small');label.textContent=a;const val=document.createElement('strong');val.textContent=b;el.append(label,val);alan.append(el);
     }
 }
@@ -1248,3 +1253,36 @@ function timelineGuncelle(k){const root=document.getElementById('timeline');root
 function delilListesi(k){const root=document.getElementById('aranan-deliller');if(!aktifSahneDonemi)return;root.replaceChildren();const label=document.createElement('strong');label.textContent='ARANAN DELİLLER';root.append(label);for(const n of Object.values(SAHNE_VERILERI[aktifSahneDonemi].anomaliler)){const el=document.createElement('span');const done=k.duzeltilenAnomaliler.includes(n.kayitId);el.textContent=(done?'✓ ':'◇ ')+n.ad;el.className=done?'tc-found':'';root.append(el);}}
 function sonGuncelle(){const k=ilerlemeyiYukle();document.getElementById('sonuc').textContent=k.son==='A'?'PROTOKOL A: Ana çizgi korundu. TIB düzeni sürüyor; alternatif gerçekliklerin kaderi belirsiz.':k.son==='B'?'PROTOKOL B: Silme emri durduruldu. Alternatif zaman çizgileri özgür; yeni bir çağ başlıyor.':'';for(const x of ['a','b'])document.getElementById('protokol-'+x).setAttribute('aria-pressed',String(k.son===x.toUpperCase()));}
 document.addEventListener('DOMContentLoaded',()=>{for(const x of ['a','b'])document.getElementById('protokol-'+x).onclick=()=>{const k=ilerlemeyiYukle();if(!oyunBittiMi(k))return;k.son=x.toUpperCase();ilerlemeyiKaydet(k);sonGuncelle();};});
+
+const tc2Items = TARIHSEL_DONEMLER.flatMap((d,i)=>Object.values(SAHNE_VERILERI[d.id].anomaliler).map(n=>({n,d,i})));
+function tc2Analiz(k){return (k.analizler||[]).filter(id=>k.duzeltilenAnomaliler.includes(id));}
+function tc2Rank(k){return ['Çaylak Ajan','Zaman Dedektifi','Kıdemli Ajan','Zaman Muhafızı','Omega Ajanı'][Math.min(4,Math.floor(k.duzeltilenAnomaliler.length/3))];}
+function tc2Badges(k){const t=toplamlar(k),a=tc2Analiz(k).length;return [['01','İlk Delil','İlk delili onar',t.dogru>=1],['02','İlk Vaka','Bir vakayı tamamla',k.tamamlananDonemler.length>=1],['03','Analist','15 laboratuvar taraması yap',a===15],['04','Keskin Göz','15 delili ipucusuz onar',t.dogru===15&&t.ipucu===0],['05','Kusursuz Ajan','15 delili hatasız onar',t.dogru===15&&t.yanlis===0],['06','Omega','Beş vakayı tamamla',t.dogru===15]];}
+function tc2Status(k){const el=document.getElementById('tc2-status');if(!el)return;el.textContent=`${tc2Rank(k)}  •  LAB ${tc2Analiz(k).length}/15  •  ROZET ${tc2Badges(k).filter(b=>b[3]).length}/6`;}
+function tc2Open(title){const dialog=document.getElementById('tc2-dialog');document.getElementById('tc2-title').textContent=title;const body=document.getElementById('tc2-body');body.replaceChildren();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;body.scrollTop=0;return body;}
+function tc2El(tag,txt,cls){const el=document.createElement(tag);if(txt)el.textContent=txt;if(cls)el.className=cls;return el;}
+function tc2Collection(lab=false){const k=ilerlemeyiYukle(),a=tc2Analiz(k),body=tc2Open(lab?'Delil Laboratuvarı':'Delil Çantası');body.append(tc2El('p',lab?`Tarama tamamlandı: ${a.length}/15. Onarılan delillerin dijital izlerini incele.`:`Koleksiyon: ${k.duzeltilenAnomaliler.length}/15. Onarılan nesnelerin dijital kayıtları burada saklanır.`));body.append(tc22Progress(lab?a.length:k.duzeltilenAnomaliler.length,15,lab?'Analiz ilerlemesi':'Koleksiyon ilerlemesi'));const filter=tc2El('select','','tc22-filter');for(const [v,l] of [['all','Tüm deliller'],['pending','Analiz bekleyenler'],['done','Analiz edilenler']]){const o=tc2El('option',l);o.value=v;filter.append(o);}filter.setAttribute('aria-label','Delil filtresi');body.append(filter);const groups=tc2El('div');body.append(groups);filter.onchange=()=>{for(const c of groups.querySelectorAll('[data-state]'))c.hidden=filter.value!=='all'&&c.dataset.state!==filter.value;};const grids=TARIHSEL_DONEMLER.map((d,i)=>{const section=tc2El('details','','tc22-group');section.open=i===0||bolumDuzeltilenSayisiniBul(d.id,k)>0;section.append(tc2El('summary',`${d.yil} — ${d.ad} · ${bolumDuzeltilenSayisiniBul(d.id,k)}/3`));const g=tc2El('div','','tc2-grid tc22-three');section.append(g);groups.append(section);return g;});for(const {n,d,i} of tc2Items){const found=k.duzeltilenAnomaliler.includes(n.kayitId),done=a.includes(n.kayitId),card=tc2El('article','','tc2-card'+(found?'':' tc2-locked'));card.append(tc2El('small',`DOSYA 00${i+1} · ${d.yil}`));if(found){const img=tc2El('img');img.src=n.gorsel;img.alt=n.ad;card.append(img);}else card.append(tc2El('div','◇','tc2-placeholder'));card.append(tc2El('h3',found?n.ad:'Kilitli delil'),tc2El('small',done?'✓ TARAMA TAMAMLANDI':found?'TARAMA BEKLİYOR':'HENÜZ BULUNMADI'));if(found){const b=tc2El('button',done?'Raporu aç':lab?'Taramayı başlat':'Laboratuvarda incele','donus-butonu');b.onclick=()=>tc2Scan(n,d,i,lab);card.append(b);}card.dataset.state=done?'done':found?'pending':'locked';grids[i].append(card);}}
+function tc2Scan(n,d,i,lab){const k=ilerlemeyiYukle();if(!k.duzeltilenAnomaliler.includes(n.kayitId))return;const body=tc2Open(n.ad);const back=tc2El('button','← Koleksiyona dön','donus-butonu');back.onclick=()=>tc2Collection(lab);body.append(back);const frame=tc2El('div','','tc2-scan');const img=tc2El('img');img.src=n.gorsel;img.alt=n.ad;frame.append(img);body.append(frame);const result=tc2El('div','','tc2-result');body.append(result);const show=()=>{result.replaceChildren(tc2El('small','● ANALİZ TAMAMLANDI / ANOMALİ DOĞRULANDI'),tc2El('h3','TARAMA RAPORU'),tc2El('p',`Bulunduğu vaka: ${d.ad} (${d.yil})`),tc2El('p','Doğru dönem: '+n.secenekler[n.dogruIndeks]),tc2El('p',n.tarihselBilgi),tc2El('p','TIB sinyal kaydı: '+TC_DOSYALAR[i][1]));};if(tc2Analiz(k).includes(n.kayitId)){show();return;}frame.classList.add('tc2-scanning');result.textContent='Zamansal iz taranıyor…';setTimeout(()=>{const fresh=ilerlemeyiYukle();if(!fresh.duzeltilenAnomaliler.includes(n.kayitId))return;fresh.analizler=[...new Set([...tc2Analiz(fresh),n.kayitId])];ilerlemeyiKaydet(fresh);tc2Status(fresh);frame.classList.remove('tc2-scanning');show();if(!document.getElementById('final-ekrani').hidden){raporGuncelle();tc22Final();}},1400);}
+function tc2Profile(){const k=ilerlemeyiYukle(),t=toplamlar(k),body=tc2Open('Ajan Profili');body.append(tc2El('small','TIB / PERSONEL KİMLİK DOSYASI'),tc2El('h3',`${k.ajan||'Dedektif'} / ${tc2Rank(k)}`),tc2El('p',`${t.puan} puan · ${t.dogru}/15 delil · ${tc2Analiz(k).length}/15 tarama`),tc22Progress(t.dogru,15,'Rütbe ilerlemesi'),tc2El('h3','Başarı koleksiyonu'));const grid=tc2El('div','','tc2-grid tc22-badges');for(const [num,name,desc,done] of tc2Badges(k)){const card=tc2El('article','','tc2-card'+(done?'':' tc2-locked'));card.append(tc2El('div',['◎','▣','⚗','◉','✦','♛'][Number(num)-1],'tc2-placeholder'),tc2El('h3',name),tc2El('p',desc),tc2El('small',done?'KAZANILDI':'KİLİTLİ'));grid.append(card);}body.append(grid);}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('arsiv-ac').onclick=()=>tc2Collection();document.getElementById('final-arsiv').onclick=()=>tc2Collection();document.getElementById('lab-ac').onclick=()=>tc2Collection(true);document.getElementById('ajan-profil').onclick=tc2Profile;});
+
+function tc21Step(step){
+ document.querySelectorAll('[data-final-step]').forEach(el=>el.hidden=Number(el.dataset.finalStep)!==step);
+ document.querySelectorAll('.tc21-steps span').forEach((el,i)=>el.classList.toggle('active',i===step-1));
+ const k=ilerlemeyiYukle(); document.getElementById('final-report').disabled=!k.son;
+ document.getElementById('tc21-outcome').textContent=document.getElementById('sonuc').textContent;
+ if(step===3){raporGuncelle();tc22Final();}
+ document.getElementById('final-ekrani').scrollTop=0;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ document.getElementById('final-next').onclick=()=>tc21Step(2);
+ document.getElementById('final-back').onclick=()=>tc21Step(1);
+ document.getElementById('final-report').onclick=()=>{if(ilerlemeyiYukle().son)tc21Step(3);};
+ for(const x of ['a','b'])document.getElementById('protokol-'+x).addEventListener('click',()=>{document.getElementById('final-report').disabled=!ilerlemeyiYukle().son;});
+ document.getElementById('final-lab').onclick=()=>tc2Collection(true);
+});
+
+function tc22Progress(n,max,label){const root=tc2El('div','','tc22-progress');root.append(tc2El('small',`${label} · ${n}/${max}`));const bar=document.createElement('progress');bar.max=max;bar.value=n;bar.setAttribute('aria-label',label);root.append(bar);return root;}
+function tc22CaseStats(){const k=ilerlemeyiYukle(),id=aktifSahneDonemi,t=istat(k,id),n=bolumDuzeltilenSayisiniBul(id,k),root=document.getElementById('tc22-case-stats');root.replaceChildren();for(const [label,value] of [['Delil',n+'/3'],['Vaka puanı',n*150+(n===3?100:0)-t.yanlis*25-t.ipucu*20],['Süre',sureYazi(t.sure)],['İpucu',t.ipucu+'/2']]){const el=tc2El('div');el.append(tc2El('small',label),tc2El('strong',String(value)));root.append(el);}document.getElementById('tc22-next').textContent=oyunBittiMi(k)?'Gizli dosyayı aç →':'Sıradaki vakaya geç →';}
+function tc22Final(){const k=ilerlemeyiYukle(),root=document.getElementById('tc22-rank');root.replaceChildren(tc2El('small','OPERASYON RÜTBESİ'),tc2El('h2',tc2Rank(k)));const b=document.getElementById('tc22-final-badges');b.replaceChildren(tc2El('h3','Kazanılan başarılar'));const row=tc2El('div','','tc22-earned');for(const x of tc2Badges(k).filter(x=>x[3]))row.append(tc2El('span','★ '+x[1]));b.append(row,tc2El('p',tc2Analiz(k).length===15?'Bütün deliller analiz edildi.':`${15-tc2Analiz(k).length} delil analiz bekliyor. Laboratuvardan tamamlayabilirsin.`));}
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('tc22-case-lab').onclick=()=>tc2Collection(true);document.getElementById('tc22-next').onclick=()=>{const k=ilerlemeyiYukle();if(oyunBittiMi(k)){finaliGoster();return;}const next=TARIHSEL_DONEMLER.find(d=>!bolumTamamlandiMi(d.id,k)&&k.acikDonemler.includes(d.id));if(!next)return;k.seciliDonem=next.id;ilerlemeyiKaydet(k);brifingAc(k,()=>{const scene=document.getElementById('tarihsel-sahne');scene.hidden=true;scene.classList.add('ekran-gizli');yolculuguBaslat(document.getElementById('kontrol-kokpiti'),scene,document.getElementById('zaman-yolculugu-perdesi'),document.getElementById('yolculugu-baslat-butonu'),k);});};});

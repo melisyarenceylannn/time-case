@@ -10,3 +10,6 @@ HTML, CSS, JavaScript, SVG, localStorage. Puan, süre, iki ipucu/vaka, delil ar�
 
 ## Tasarım
 Retro-fütüristik soruşturma terminali; Loki ve Criminal Case esintili özgün TIB hikâyesi.
+
+## 2.0
+Delil çantası, isteğe bağlı laboratuvar taramaları, ajan rütbeleri, altı başarı rozeti ve genişletilmiş final raporu. Beş vaka ve mevcut iki final korunur.

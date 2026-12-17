@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TIME CASE — Zaman Dosyaları</title>
     <!-- GitHub Pages ile uyumlu göreceli CSS dosya yolu -->
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -44,7 +44,7 @@
                 Beş zaman çizgisinde eşzamanlı sapmalar tespit edildi. TIB seni soruşturmanın başına atadı. Delilleri bul, tarihlerini doğrula ve Varyant 00’ın izini sür. Her zaman çizgisinin bir sırrı vardır.
             </p>
 
-            <label class="ajan-alan">Dedektif kod adın <input id="ajan-ad" maxlength="32" required placeholder="Örn. Melis"></label>
+            <details class="tc22-help"><summary>Nasıl oynanır?</summary><p>Her vakada üç nesneyi bul, doğru tarihsel dönemi seç ve zaman çizgisini onar. İki ipucu hakkın var; her biri 20 puan düşürür. Laboratuvarda delilleri inceleyebilir, beş vakadan sonra final kararını verebilirsin. İlerlemen bu tarayıcıda saklanır.</p></details><label class="ajan-alan">Dedektif kod adın <input id="ajan-ad" maxlength="32" required placeholder="Örn. Melis"></label>
             <div class="buton-alani">
                 <button type="button" id="calistir-butonu" class="calistir-butonu">
                     <span class="buton-isik" aria-hidden="true"></span>
@@ -84,7 +84,7 @@
 
                 <!-- Analog Zaman Çizelgesi Bütünlüğü ve Anomali Sayacı -->
                 <div class="gosterge-grubu" aria-label="İlerleme Göstergeleri">
-                    <span id="kokpit-hud" class="plus-hud"></span><button id="arsiv-ac" class="donus-butonu">Delil Arşivi</button><button type="button" id="oyun-sifirla" class="donus-butonu sifirla-butonu">↻ Oyunu Sıfırla</button>
+                    <span id="kokpit-hud" class="plus-hud"></span><button id="ajan-profil" class="donus-butonu">Ajan Profili</button><button id="lab-ac" class="donus-butonu">Delil Laboratuvarı</button><button id="arsiv-ac" class="donus-butonu">Delil Çantası</button><button type="button" id="oyun-sifirla" class="donus-butonu sifirla-butonu">↻ Oyunu Sıfırla</button>
                     <!-- Analog ibreli bütünlük göstergesi -->
                     <div class="analog-gosterge" title="Zaman Çizelgesi Bütünlüğü">
                         <div class="saat-kadrani" aria-hidden="true">
@@ -101,7 +101,7 @@
                     <div class="anomali-sayaci" title="Düzeltilen Anomali Sayısı">
                         <span class="sayac-isik" aria-hidden="true"></span>
                         <div class="gosterge-bilgi">
-                            <span class="gosterge-etiket">ANALİZ EDİLEN DELİL</span>
+                            <span class="gosterge-etiket">ONARILAN DELİL</span>
                             <span class="gosterge-deger" id="anomali-sayisi">0 / 15</span>
                         </div>
                     </div>
@@ -109,7 +109,7 @@
             </header>
 
             <!-- Alt Konsol: Kokpitin altındaki pirinç tezgâh üzerine oturan kontrol paneli -->
-            <section class="tc-monitor"><p>TIB / TEMPORAL MONITOR <span>● CANLI</span></p><div id="timeline"></div></section><footer class="kokpit-konsol">
+            <section class="tc-monitor"><p>TIB / TEMPORAL MONITOR <span>● CANLI</span></p><div id="timeline"></div><div id="tc2-status" class="tc2-status"></div></section><footer class="kokpit-konsol">
 
                 <!-- Üst sıra: Mekanik tarih ekranı, dönem açıklaması ve Vakayı Aç butonu -->
                 <div class="konsol-ust-satir">
@@ -166,7 +166,7 @@
                 <p class="sahne-gorev" id="sahne-gorev">Antik pazarda bu çağa ait olmayan üç gizli nesneyi bul ve doğru zamana gönder.</p>
             </div>
 
-            <div class="sahne-sayac-grubu"><span id="sahne-hud" class="plus-hud"></span><button id="dedektor" class="donus-butonu">Adli tarayıcı</button>
+            <div class="sahne-sayac-grubu"><span id="sahne-hud" class="plus-hud"></span><button id="dedektor" class="donus-butonu">İpucu (2/2)</button>
             <div class="sahne-sayac" aria-live="polite">
                 <span class="sayac-isik" aria-hidden="true"></span>
                 <div class="gosterge-bilgi">
@@ -199,7 +199,7 @@
                 <p class="tamamlandi-aciklama" id="tamamlandi-aciklama">
                     Üç tarihsel anomali doğru dönemlerine gönderildi.
                 </p>
-                <div class="tamamlandi-eylemler">
+                <div id="tc22-case-stats" class="tc22-stats"></div><div class="tamamlandi-eylemler"><button id="tc22-next" class="yolculugu-baslat-butonu">Sıradaki vakaya geç →</button><button id="tc22-case-lab" class="donus-butonu">Delilleri analiz et</button>
                 <button type="button" id="tamamlandi-kokpit-butonu" class="yolculugu-baslat-butonu">
                     <span class="buton-isik" aria-hidden="true"></span>
                     <span class="buton-yazi">Merkeze Dön</span>
@@ -259,18 +259,24 @@
     </div>
 
     <section id="final-ekrani" hidden aria-label="Oyun tamamlandı">
-        <div class="final-kutu">
-            <p class="tamamlandi-etiket">GİZLİ DOSYA 000</p>
-            <h1>Varyant 00: Gerçek kimlik</h1><img class="tc-portrait" src="resimler/varyant00.jpg" alt="Varyant 00">
-            <p>Varyant 00, alternatif bir zaman çizgisindeki sensin. Delilleri TIB’ın diğer gerçeklikleri silme planını açığa çıkarmak için bıraktı. Şimdi karar senin.</p>
-            <p class="final-skor">15 / 15 anomali · 5 / 5 dönem</p>
-            <div class="tc-choice"><button id="protokol-a" class="donus-butonu">A — Düzeni koru</button><button id="protokol-b" class="donus-butonu">B — Zamanı özgür bırak</button></div><p id="sonuc" role="status"></p><div id="rapor"></div><button id="final-arsiv" class="donus-butonu">Delil Arşivi</button><button type="button" id="final-tekrar" class="yolculugu-baslat-butonu">Yeniden Oyna</button>
-            <button type="button" id="final-kokpit" class="donus-butonu">Merkeze Dön</button>
+        <div class="final-kutu tc21-final">
+            <p class="tamamlandi-etiket">TIB / GİZLİ DOSYA 000</p>
+            <nav class="tc21-steps" aria-label="Final aşamaları"><span>01 / Gerçek</span><span>02 / Karar</span><span>03 / Rapor</span></nav>
+            <div data-final-step="1">
+                <div class="tc21-reveal"><img src="resimler/varyant00.jpg" alt="Varyant 00"><div><h1>Ya düşmanın aslında sensen?</h1><p>Beş vaka boyunca aynı zamansal imzayı takip ettin. Nova'nın son bulgusu, Varyant 00'ın kimlik kaydının seninkiyle eşleştiğini gösteriyor.</p><p>Varyant 00, alternatif bir zaman çizgisindeki sensin. TIB, ana çizgiyi korumak için diğer gerçeklikleri silmeyi planlıyor. Varyant, bu planı açığa çıkarman için geçmişe deliller bıraktı.</p></div></div>
+                <p class="final-skor">15 / 15 delil · 5 / 5 vaka</p>
+                <button id="final-next" class="yolculugu-baslat-butonu">Son karara geç →</button>
+            </div>
+            <div data-final-step="2" hidden><h1>Zamanın kaderi</h1><p>Görevini tamamladın. Şimdi hangi geleceği koruyacağına karar ver.</p>
+                <div class="tc21-options"><article><h2>Protokol A</h2><p>Ana çizginin istikrarını koru. TIB'ın alternatif gerçeklikler üzerindeki yetkisini kabul et.</p><button id="protokol-a" class="donus-butonu">Düzeni koru</button></article><article><h2>Protokol B</h2><p>Silme emrini durdur. Alternatif gerçeklikleri koru ve belirsiz bir geleceği kabul et.</p><button id="protokol-b" class="donus-butonu">Zamanı özgür bırak</button></article></div>
+                <p id="sonuc" role="status"></p><button id="final-back" class="donus-butonu">← Dosyaya dön</button><button id="final-report" class="yolculugu-baslat-butonu" disabled>Operasyon raporu →</button>
+            </div>
+            <div data-final-step="3" hidden><h1>Operasyon tamamlandı</h1><p id="tc21-outcome"></p><div id="tc22-rank"></div><div id="rapor"></div><div id="tc22-final-badges"></div><p class="tc21-note">Rütbe görev ilerlemesine göre belirlenir. Laboratuvar analizleri isteğe bağlıdır; tüm analizleri tamamlamak Analist rozetini açar.</p><details class="tc21-note"><summary>Puan nasıl hesaplanıyor?</summary><p>Bulunan delil +50, doğru onarım +100, tamamlanan vaka +100, yanlış cevap −25, ipucu −20. Doğruluk = doğru onarım / (doğru onarım + yanlış cevap).</p></details><div class="tc21-actions"><button id="final-arsiv" class="donus-butonu">Delil Çantası</button><button id="final-lab" class="donus-butonu">Laboratuvar</button><button id="final-kokpit" class="donus-butonu">Merkeze Dön</button><button id="final-tekrar" class="yolculugu-baslat-butonu">Yeniden Oyna</button></div></div>
         </div>
     </section>
     <!-- GitHub Pages ile uyumlu göreceli JavaScript dosya yolu -->
     <dialog id="brifing" class="plus-dialog"><p>TIB • GİZLİ VAKA DOSYASI</p><img id="brifing-portre" class="tc-portrait" src="resimler/voss.jpg" alt="Görev yetkilisi"><h2 id="brifing-baslik"></h2><p id="brifing-metin"></p><button id="brifing-devam" class="yolculugu-baslat-butonu">Olay Yerine Git</button><form method="dialog"><button class="donus-butonu">Vazgeç</button></form></dialog>
 <dialog id="arsiv" class="plus-dialog"><h2 id="arsiv-baslik"></h2><form method="dialog"><button class="donus-butonu">Kapat</button></form><div id="arsiv-liste"></div></dialog>
-<script src="script.js?v=5"></script>
+<dialog id="tc2-dialog" class="plus-dialog tc2-dialog"><div class="tc2-head"><h2 id="tc2-title"></h2><form method="dialog"><button class="donus-butonu">Kapat</button></form></div><div id="tc2-body"></div></dialog><script src="script.js?v=7"></script>
 </body>
 </html>
